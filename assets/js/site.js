@@ -12,6 +12,7 @@
     menuButton.addEventListener('click', (event) => {
       event.stopPropagation();
       const open = menuButton.getAttribute('aria-expanded') !== 'true';
+      if (open) closeMobileToc();
       menuButton.setAttribute('aria-expanded', String(open));
       navigation.classList.toggle('is-open', open);
     });
@@ -26,6 +27,42 @@
     });
     window.addEventListener('resize', () => {
       if (window.innerWidth > 820) closeMenu();
+    });
+  }
+
+  const mobileToc = document.querySelector('[data-mobile-toc]');
+  const tocButton = mobileToc?.querySelector('[data-toc-toggle]');
+  const tocPanel = mobileToc?.querySelector('[data-toc-panel]');
+
+  const closeMobileToc = () => {
+    if (!tocButton || !tocPanel) return;
+    tocButton.setAttribute('aria-expanded', 'false');
+    tocButton.setAttribute('aria-label', tocButton.dataset.openLabel);
+    tocPanel.setAttribute('aria-hidden', 'true');
+    tocPanel.classList.remove('is-open');
+  };
+
+  if (mobileToc && tocButton && tocPanel) {
+    tocButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const open = tocButton.getAttribute('aria-expanded') !== 'true';
+      if (open) closeMenu();
+      tocButton.setAttribute('aria-expanded', String(open));
+      tocButton.setAttribute('aria-label', open ? tocButton.dataset.closeLabel : tocButton.dataset.openLabel);
+      tocPanel.setAttribute('aria-hidden', String(!open));
+      tocPanel.classList.toggle('is-open', open);
+    });
+    tocPanel.addEventListener('click', (event) => {
+      if (event.target.closest('a')) closeMobileToc();
+    });
+    document.addEventListener('click', (event) => {
+      if (!mobileToc.contains(event.target)) closeMobileToc();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeMobileToc();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 560) closeMobileToc();
     });
   }
 
@@ -51,35 +88,61 @@
     });
   });
 
-  const faqGroups = [...document.querySelectorAll('[data-faq-group]')];
-  const faqLinks = [...document.querySelectorAll('.faq-toc a')];
-  const faqSelect = document.querySelector('[data-faq-select]');
+  const scrollSections = [...document.querySelectorAll('[data-scroll-section]')];
+  const scrollLinks = [...document.querySelectorAll('[data-scroll-nav] a')];
+  if (scrollSections.length) {
+    const trackingOffset = 28;
+    let scheduled = false;
 
-  if (faqGroups.length) {
-    const setActiveFaqGroup = (id) => {
-      faqLinks.forEach((link) => link.classList.toggle('is-active', link.hash === `#${id}`));
-      if (faqSelect && faqSelect.value !== id) faqSelect.value = id;
+    const setActiveSection = (id) => {
+      scrollLinks.forEach((link) => link.classList.toggle('is-active', link.hash === `#${id}`));
     };
 
-    faqLinks.forEach((link) => {
-      link.addEventListener('click', () => setActiveFaqGroup(link.hash.slice(1)));
+    const updateActiveSection = () => {
+      scheduled = false;
+      const documentBottom = Math.ceil(window.scrollY + window.innerHeight);
+      const pageHeight = document.documentElement.scrollHeight;
+      let active = scrollSections[0];
+
+      if (documentBottom >= pageHeight - 2) {
+        active = scrollSections[scrollSections.length - 1];
+      } else {
+        const trackingLine = window.scrollY + trackingOffset;
+        scrollSections.forEach((section) => {
+          if (section.offsetTop <= trackingLine) active = section;
+        });
+      }
+
+      setActiveSection(active.id);
+    };
+
+    const scheduleActiveSectionUpdate = () => {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(updateActiveSection);
+    };
+
+    const scrollToSection = (id) => {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const top = target.getBoundingClientRect().top + window.scrollY - trackingOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      setActiveSection(id);
+    };
+
+    scrollLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const id = link.hash.slice(1);
+        window.history.replaceState(null, '', `#${id}`);
+        scrollToSection(id);
+      });
     });
 
-    faqSelect?.addEventListener('change', () => {
-      const target = document.getElementById(faqSelect.value);
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      setActiveFaqGroup(faqSelect.value);
-    });
-
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver((entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActiveFaqGroup(visible.target.id);
-      }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, .1, .5] });
-      faqGroups.forEach((group) => observer.observe(group));
-    }
+    window.addEventListener('scroll', scheduleActiveSectionUpdate, { passive: true });
+    window.addEventListener('resize', scheduleActiveSectionUpdate);
+    window.addEventListener('hashchange', scheduleActiveSectionUpdate);
+    updateActiveSection();
   }
 
   const demos = [...document.querySelectorAll('[data-calc-demo]')];
