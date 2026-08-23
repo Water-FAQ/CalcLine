@@ -87,6 +87,11 @@
     return Math.max(0, Number.parseFloat(window.getComputedStyle(sidebar).top) || 0);
   };
 
+  const desktopFaqTocIsVisible = () => {
+    const sidebar = document.querySelector('.faq-sidebar');
+    return Boolean(sidebar && window.getComputedStyle(sidebar).display !== 'none');
+  };
+
   faqDetails.forEach((details) => {
     details.addEventListener('toggle', () => {
       if (!details.open || bulkFaqChange) return;
@@ -132,15 +137,12 @@
         return;
       }
       let active = scrollSections[0];
-      let largestVisiblePart = -1;
-      const viewportTop = getTocTop();
+      const trackingLine = Math.max(getTocTop(), window.innerHeight * 0.55);
       scrollSections.forEach((section) => {
-        const bounds = section.getBoundingClientRect();
-        const visiblePart = Math.max(0, Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, viewportTop));
-        if (visiblePart > largestVisiblePart) {
-          active = section;
-          largestVisiblePart = visiblePart;
-        }
+        const trackingTarget = section.matches('.faq-group')
+          ? section.querySelector('.faq-list details') || section
+          : section;
+        if (trackingTarget.getBoundingClientRect().top <= trackingLine) active = section;
       });
 
       setActiveSection(active.id);
@@ -156,7 +158,7 @@
       const target = document.getElementById(id);
       if (!target) return;
       pinnedSectionId = id;
-      const alignmentTarget = target.matches('.faq-group')
+      const alignmentTarget = target.matches('.faq-group') && desktopFaqTocIsVisible()
         ? target.querySelector('.faq-list details') || target
         : target;
       const top = alignmentTarget.getBoundingClientRect().top + window.scrollY - getTocTop();
