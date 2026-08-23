@@ -6,14 +6,12 @@
   <meta name="description" content="Ответы на часто задаваемые вопросы о CalcLine.">
   <meta name="theme-color" content="#f2f5f9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181b20" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="assets/icons/favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-light-32.png" data-theme-icon data-light-href="assets/icons/favicon-light-32.png" data-dark-href="assets/icons/favicon-dark-32.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-light-32.png?v=9" data-theme-icon data-light-href="assets/icons/favicon-light-32.png?v=9" data-dark-href="assets/icons/favicon-dark-32.png?v=9">
   <link rel="icon" type="image/png" sizes="128x128" href="assets/icons/bookmark-icon-light-128.png" data-theme-icon data-light-href="assets/icons/bookmark-icon-light-128.png" data-dark-href="assets/icons/bookmark-icon-dark-128.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <script src="assets/js/favicon-theme.js?v=8"></script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=8">
+  <script src="assets/js/favicon-theme.js?v=9"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=9">
   <title>FAQ — CalcLine</title>
 </head>
 <body>
@@ -22,19 +20,9 @@
   <main class="wrap content">
     <div class="page-head"><h1>Часто задаваемые вопросы</h1><p>Короткие ответы о запуске, вычислениях, настройках, обновлении и удалении CalcLine.</p></div>
 
-    <label class="faq-mobile-nav">Разделы FAQ
-      <select aria-label="Перейти к разделу FAQ" data-faq-select>
-        <option value="faq-start">Начало работы</option>
-        <option value="faq-interface">Интерфейс и управление</option>
-        <option value="faq-calculations">Функции и вычисления</option>
-        <option value="faq-units">Единицы измерения</option>
-        <option value="faq-support">Обновление и поддержка</option>
-      </select>
-    </label>
-
     <div class="faq-layout">
       <aside class="faq-sidebar" aria-label="Разделы FAQ">
-        <nav class="faq-toc">
+        <nav class="faq-toc" data-scroll-nav>
           <a href="#faq-start" class="is-active">Начало работы</a>
           <a href="#faq-interface">Интерфейс и управление</a>
           <a href="#faq-calculations">Функции и вычисления</a>
@@ -44,7 +32,7 @@
       </aside>
 
       <div class="faq-groups">
-        <section class="faq-group" id="faq-start" data-faq-group>
+        <section class="faq-group" id="faq-start" data-scroll-section>
           <h2>Начало работы</h2>
           <div class="faq-list">
             <details><summary>Что такое CalcLine?</summary><div class="faq-answer"><p>CalcLine — компактный однострочный калькулятор для Windows. Он вычисляет результат во время ввода, поддерживает инженерные и математические расчёты, единицы измерения, историю и предыдущий результат <code>ans</code>.</p></div></details>
@@ -55,7 +43,7 @@
           </div>
         </section>
 
-        <section class="faq-group" id="faq-interface" data-faq-group>
+        <section class="faq-group" id="faq-interface" data-scroll-section>
           <h2>Интерфейс и управление</h2>
           <div class="faq-list">
             <details><summary>Где хранятся настройки и история?</summary><div class="faq-answer"><p>По умолчанию файлы находятся в папке <code>%LOCALAPPDATA%\CalcLine</code>. В настройках можно включить хранение данных рядом с <code>CalcLine.exe</code> для портативного использования.</p></div></details>
@@ -71,7 +59,7 @@
           </div>
         </section>
 
-        <section class="faq-group" id="faq-calculations" data-faq-group>
+        <section class="faq-group" id="faq-calculations" data-scroll-section>
           <h2>Функции и вычисления</h2>
           <div class="faq-list">
             <details><summary>Какие операторы и категории функций поддерживаются?</summary><div class="faq-answer"><p>Поддерживаются арифметические действия, степени, проценты, остаток от деления и факториал, а также математические, статистические, геометрические, инженерные, календарные и финансовые функции. Полный перечень с формулами и примерами находится во встроенной справке CalcLine.</p></div></details>
@@ -88,7 +76,7 @@
           </div>
         </section>
 
-        <section class="faq-group" id="faq-units" data-faq-group>
+        <section class="faq-group" id="faq-units" data-scroll-section>
           <h2>Единицы измерения</h2>
           <div class="faq-list">
             <details><summary>Как CalcLine работает с единицами измерения?</summary><div class="faq-answer"><p>CalcLine проверяет размерности и автоматически преобразует совместимые величины. Например: <code>25 MPa * 300 mm^2 = 7,5 kN</code>. Для явного преобразования используется оператор <code>to</code>.</p></div></details>
@@ -97,7 +85,7 @@
           </div>
         </section>
 
-        <section class="faq-group" id="faq-support" data-faq-group>
+        <section class="faq-group" id="faq-support" data-scroll-section>
           <h2>Обновление и поддержка</h2>
           <div class="faq-list">
             <details><summary>Как проверить наличие обновлений?</summary><div class="faq-answer"><p>Проверку можно запустить вручную через меню CalcLine или включить автоматическую проверку. Архив новой версии сохраняется в папку «Загрузки» и проверяется по SHA-256; установленный EXE автоматически не заменяется.</p></div></details>
@@ -110,8 +98,22 @@
     </div>
   </main>
 
+  <div class="mobile-toc" data-mobile-toc>
+    <button class="mobile-toc-toggle" type="button" aria-label="Открыть разделы FAQ" aria-expanded="false" aria-controls="faq-mobile-toc" data-open-label="Открыть разделы FAQ" data-close-label="Закрыть разделы FAQ" data-toc-toggle>
+      <svg class="icon-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <nav class="mobile-toc-panel" id="faq-mobile-toc" aria-label="Разделы FAQ" aria-hidden="true" data-toc-panel data-scroll-nav>
+      <a href="#faq-start" class="is-active">Начало работы</a>
+      <a href="#faq-interface">Интерфейс и управление</a>
+      <a href="#faq-calculations">Функции и вычисления</a>
+      <a href="#faq-units">Единицы измерения</a>
+      <a href="#faq-support">Обновление и поддержка</a>
+    </nav>
+  </div>
+
   <footer class="wrap"><span>© 2026 WaterFAQ · CalcLine распространяется бесплатно</span><nav><a href="index.html">Главная</a><a href="faq.html">FAQ</a><a href="changelog.html">Версии</a><a href="terms.html">Условия</a><a href="uninstall.html">Удаление</a><a href="mailto:waterfaq@ya.ru">waterfaq@ya.ru</a><a href="https://github.com/Water-FAQ/CalcLine">GitHub</a></nav></footer>
   <button class="back-to-top" type="button" aria-label="Наверх" title="Наверх" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l7-7 7 7M12 4v16"/></svg></button>
-  <script src="assets/js/site.js?v=8"></script>
+  <script src="assets/js/site.js?v=9"></script>
 </body>
 </html>
