@@ -488,6 +488,7 @@ footer nav { display: flex; flex-wrap: wrap; gap: 14px; }
   .download-group { display: contents; }
   .download-group .meta { grid-column: 1 / -1; grid-row: 2; margin: -2px 0 0; text-align: center; white-space: normal; }
   .hero-actions .secondary { grid-column: 2; grid-row: 1; }
+  .virustotal-button { display: none; }
   .button { min-height: 44px; padding: 9px 13px; font-size: 14px; }
   section { padding: 28px 0; }
   h2 { margin-bottom: 16px; font-size: 25px; letter-spacing: -.35px; }
