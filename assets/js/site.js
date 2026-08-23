@@ -78,20 +78,46 @@
     updateVisibility();
   }
 
-  document.querySelectorAll('.faq-list details').forEach((details) => {
+  const faqDetails = [...document.querySelectorAll('.faq-list details')];
+  let bulkFaqChange = false;
+
+  const getTocTop = () => {
+    const sidebar = document.querySelector('.faq-sidebar, .version-sidebar');
+    if (!sidebar || window.getComputedStyle(sidebar).display === 'none') return 16;
+    return Math.max(0, Number.parseFloat(window.getComputedStyle(sidebar).top) || 0);
+  };
+
+  faqDetails.forEach((details) => {
     details.addEventListener('toggle', () => {
-      if (!details.open) return;
+      if (!details.open || bulkFaqChange) return;
       window.requestAnimationFrame(() => {
-        const top = details.getBoundingClientRect().top + window.scrollY - 16;
+        const top = details.getBoundingClientRect().top + window.scrollY - getTocTop();
         window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       });
     });
   });
 
+  const setAllFaqDetails = (open) => {
+    if (!faqDetails.length) return;
+    bulkFaqChange = true;
+    faqDetails.forEach((details) => { details.open = open; });
+    closeMobileToc();
+    window.setTimeout(() => {
+      bulkFaqChange = false;
+      window.dispatchEvent(new Event('scroll'));
+    }, 100);
+  };
+
+  document.querySelectorAll('[data-faq-expand-all]').forEach((button) => {
+    button.addEventListener('click', () => setAllFaqDetails(true));
+  });
+  document.querySelectorAll('[data-faq-collapse-all]').forEach((button) => {
+    button.addEventListener('click', () => setAllFaqDetails(false));
+  });
+
   const scrollSections = [...document.querySelectorAll('[data-scroll-section]')];
   const scrollLinks = [...document.querySelectorAll('[data-scroll-nav] a')];
   if (scrollSections.length) {
-    const trackingOffset = 28;
     let scheduled = false;
     let pinnedSectionId = null;
 
@@ -105,18 +131,17 @@
         setActiveSection(pinnedSectionId);
         return;
       }
-      const documentBottom = Math.ceil(window.scrollY + window.innerHeight);
-      const pageHeight = document.documentElement.scrollHeight;
       let active = scrollSections[0];
-
-      if (documentBottom >= pageHeight - 2) {
-        active = scrollSections[scrollSections.length - 1];
-      } else {
-        const trackingLine = window.scrollY + trackingOffset;
-        scrollSections.forEach((section) => {
-          if (section.offsetTop <= trackingLine) active = section;
-        });
-      }
+      let largestVisiblePart = -1;
+      const viewportTop = getTocTop();
+      scrollSections.forEach((section) => {
+        const bounds = section.getBoundingClientRect();
+        const visiblePart = Math.max(0, Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, viewportTop));
+        if (visiblePart > largestVisiblePart) {
+          active = section;
+          largestVisiblePart = visiblePart;
+        }
+      });
 
       setActiveSection(active.id);
     };
@@ -131,7 +156,10 @@
       const target = document.getElementById(id);
       if (!target) return;
       pinnedSectionId = id;
-      const top = target.getBoundingClientRect().top + window.scrollY - trackingOffset;
+      const alignmentTarget = target.matches('.faq-group')
+        ? target.querySelector('.faq-list details') || target
+        : target;
+      const top = alignmentTarget.getBoundingClientRect().top + window.scrollY - getTocTop();
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       setActiveSection(id);
     };
