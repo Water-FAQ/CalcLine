@@ -261,6 +261,19 @@ p { margin: 0 0 14px; }
 .faq-toc a:hover, .version-toc a:hover { color: var(--accent); background: var(--accent-soft); }
 .faq-toc a.is-active, .version-toc a.is-active { color: var(--accent); background: var(--accent-soft); font-weight: 650; }
 .faq-toc a.is-active::before, .version-toc a.is-active::before { background: var(--accent); }
+.faq-controls { display: grid; gap: 4px; margin-top: 10px; }
+.faq-controls button {
+  width: 100%;
+  padding: 10px 14px 10px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  cursor: pointer;
+}
+.faq-controls button:hover { color: var(--accent); background: var(--accent-soft); }
+.faq-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mobile-toc { display: none; }
 .mobile-toc-toggle {
   display: grid;
@@ -309,6 +322,13 @@ p { margin: 0 0 14px; }
   text-decoration: none;
 }
 .mobile-toc-panel a:hover, .mobile-toc-panel a.is-active { color: var(--accent); background: var(--accent-soft); }
+.mobile-toc-panel .faq-controls {
+  gap: 3px;
+  margin-top: 5px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.mobile-toc-panel .faq-controls button { padding: 11px 13px; }
 .faq-groups { min-width: 0; }
 .content .faq-group { padding: 0 0 42px; scroll-margin-top: 28px; }
 .content .faq-group:last-child { padding-bottom: 0; }
