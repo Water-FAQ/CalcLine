@@ -93,6 +93,7 @@
   if (scrollSections.length) {
     const trackingOffset = 28;
     let scheduled = false;
+    let pinnedSectionId = null;
 
     const setActiveSection = (id) => {
       scrollLinks.forEach((link) => link.classList.toggle('is-active', link.hash === `#${id}`));
@@ -100,6 +101,10 @@
 
     const updateActiveSection = () => {
       scheduled = false;
+      if (pinnedSectionId) {
+        setActiveSection(pinnedSectionId);
+        return;
+      }
       const documentBottom = Math.ceil(window.scrollY + window.innerHeight);
       const pageHeight = document.documentElement.scrollHeight;
       let active = scrollSections[0];
@@ -125,6 +130,7 @@
     const scrollToSection = (id) => {
       const target = document.getElementById(id);
       if (!target) return;
+      pinnedSectionId = id;
       const top = target.getBoundingClientRect().top + window.scrollY - trackingOffset;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
       setActiveSection(id);
@@ -142,6 +148,18 @@
     window.addEventListener('scroll', scheduleActiveSectionUpdate, { passive: true });
     window.addEventListener('resize', scheduleActiveSectionUpdate);
     window.addEventListener('hashchange', scheduleActiveSectionUpdate);
+    const releasePinnedSection = () => {
+      if (!pinnedSectionId) return;
+      pinnedSectionId = null;
+      scheduleActiveSectionUpdate();
+    };
+    window.addEventListener('wheel', releasePinnedSection, { passive: true });
+    window.addEventListener('touchstart', releasePinnedSection, { passive: true });
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) {
+        releasePinnedSection();
+      }
+    });
     updateActiveSection();
   }
 
