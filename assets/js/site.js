@@ -51,6 +51,37 @@
     });
   });
 
+  const faqGroups = [...document.querySelectorAll('[data-faq-group]')];
+  const faqLinks = [...document.querySelectorAll('.faq-toc a')];
+  const faqSelect = document.querySelector('[data-faq-select]');
+
+  if (faqGroups.length) {
+    const setActiveFaqGroup = (id) => {
+      faqLinks.forEach((link) => link.classList.toggle('is-active', link.hash === `#${id}`));
+      if (faqSelect && faqSelect.value !== id) faqSelect.value = id;
+    };
+
+    faqLinks.forEach((link) => {
+      link.addEventListener('click', () => setActiveFaqGroup(link.hash.slice(1)));
+    });
+
+    faqSelect?.addEventListener('change', () => {
+      const target = document.getElementById(faqSelect.value);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setActiveFaqGroup(faqSelect.value);
+    });
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActiveFaqGroup(visible.target.id);
+      }, { rootMargin: '-20% 0px -65% 0px', threshold: [0, .1, .5] });
+      faqGroups.forEach((group) => observer.observe(group));
+    }
+  }
+
   const demos = [...document.querySelectorAll('[data-calc-demo]')];
   if (!demos.length) return;
 
